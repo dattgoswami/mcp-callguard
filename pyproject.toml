@@ -57,6 +57,12 @@ mcpcg = "mcp_callguard.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/dattgoswami/mcp-callguard"
+Documentation = "https://github.com/dattgoswami/mcp-callguard/blob/main/docs/quickstart.md"
+Issues = "https://github.com/dattgoswami/mcp-callguard/issues"
+
+# An explicit list: hatch would otherwise pack every file that .gitignore misses.
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/docs", "/examples", "/demo/run-demo.sh"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mcp_callguard"]
