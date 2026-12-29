@@ -8,7 +8,8 @@ in front and point the client at it:
 The production HTTP mode is `mcp-callguard serve` (src/mcp_callguard/proxy/
 http.py): a Starlette app with streaming-SSE inspection and a /v1/decide
 ext-authz endpoint. It needs the [http] extra — `pip install
-'mcp-callguard[http]'`. THIS example reproduces the same request/response decision flow using nothing but the standard library, so it runs anywhere Python runs.
+-e '.[http]'` from a checkout (this project is not on PyPI). THIS example reproduces the same request/response decision flow
+using nothing but the standard library, so it runs anywhere Python runs.
 Everything below stays on 127.0.0.1 ephemeral ports inside one process:
 an upstream MCP server (backed by tests/fake_server.py) and the firewall
 proxy in front of it.

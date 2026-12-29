@@ -46,8 +46,8 @@ per client.
 HTTP 200 with a JSON-RPC error (`-32001`/`-32002`) plus an
 `x-mcp-callguard-rejection` header, so intermediaries never retry a denial; SSE
 streams are inspected event by event; sessions key off `Mcp-Session-Id`.
-Needs the `http` extra: `pip install 'mcp-callguard[http]'`.
-`examples/reverse_proxy_fake_server.py` demonstrates this mode's
+Needs the `http` extra: `pip install -e '.[http]'` from a checkout (not on
+PyPI). `examples/reverse_proxy_fake_server.py` demonstrates this mode's
 exact decision flow offline with a stdlib-only stand-in proxy.
 
 ## 3. Embedded — when you own the agent's Python

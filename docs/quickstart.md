@@ -1,7 +1,8 @@
 # Quickstart
 
-> **Fastest start:** `uvx mcp-callguard init` writes a policy without installing anything.
-> The core has zero dependencies.
+> **Install from source (below).** This project is **not on PyPI** yet.
+> The core has zero dependencies, so from a checkout, "install" can be as
+> small as putting `src/` on `PYTHONPATH`.
 
 ## 0 → blocked, in about 60 seconds (no install at all)
 
@@ -49,17 +50,18 @@ For your own client, swap the server command in `.mcp.json` /
 }
 ```
 
-## Install
+## Install from source
 
 ```bash
-pip install mcp-callguard            # core, zero dependencies
-pip install 'mcp-callguard[yaml]'    # + YAML policy files (JSON needs nothing)
-pip install 'mcp-callguard[http]'    # + HTTP reverse proxy and /v1/decide
-pip install 'mcp-callguard[all]'     # everything
+pip install -e .            # core — zero dependencies
+pip install -e '.[yaml]'    # + YAML policy files (JSON needs nothing)
+pip install -e '.[http]'    # + HTTP reverse proxy and /v1/decide
+pip install -e '.[all]'     # everything
 ```
 
-This puts `mcp-callguard` (and the short alias `mcpcg`) on your PATH. To work on the
-code itself, run `pip install -e '.[dev]'` from a checkout.
+This puts `mcp-callguard` (and the short alias `mcpcg`) on your PATH. Until
+then, `python3 -m mcp_callguard.cli` is the same CLI, and JSON policies work
+with the zero-dependency core.
 
 ## Write a policy, validate it, try an attack
 

@@ -32,7 +32,7 @@ POLICY
 
 say() { printf '\n============================================================\n== %s\n============================================================\n' "$*"; }
 
-say "[0:00] no install — this runs straight from source"
+say "[0:00] install — not on PyPI; this runs straight from source"
 $PY -m mcp_callguard.cli --version
 echo "(zero-dependency core: PYTHONPATH=src is the whole install)"
 

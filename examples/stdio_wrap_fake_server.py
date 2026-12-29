@@ -24,7 +24,7 @@ and Cursor take the same command/args shape — see examples/client-configs.md):
     }
 
 (`mcp-callguard wrap … -- <cmd>` is the same thing once the package is
-installed: `pip install mcp-callguard`.)
+installed; it is not yet on PyPI, so install from source / use `python -m`.)
 """
 
 from __future__ import annotations
