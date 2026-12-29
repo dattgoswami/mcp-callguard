@@ -55,7 +55,7 @@ def test_out_json_writes_json(workdir):
 
 def test_explicit_yaml_without_pyyaml_warns(workdir, no_pyyaml, capsys):
     assert main(["init", "--out", "p.yaml"]) == 0
-    assert "mcp-callguard[yaml]" in capsys.readouterr().err
+    assert "callguard-mcp[yaml]" in capsys.readouterr().err
 
 
 def test_unknown_extension_is_refused(workdir):

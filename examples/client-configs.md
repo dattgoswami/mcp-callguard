@@ -2,7 +2,8 @@
 
 The stdio wrapper is a drop-in: replace the server command with `mcp-callguard wrap … -- <original command>`. Same policy file everywhere.
 
-> If `mcp-callguard` isn't on the client's PATH, use the absolute path to the executable (e.g. `~/.venvs/agents/bin/mcp-callguard`) or `python -m mcp_callguard.cli`.
+> With uv, no install is needed: set `command` to `uvx`, put `callguard-mcp` first in `args`, and use a JSON policy.
+> Otherwise, if `mcp-callguard` isn't on the client's PATH, use the absolute path to the executable (e.g. `~/.venvs/agents/bin/mcp-callguard`) or `python -m mcp_callguard.cli`.
 
 ## Claude Code / any `.mcp.json` client
 

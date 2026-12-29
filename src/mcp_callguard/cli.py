@@ -157,7 +157,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     out.write_text(text, encoding="utf-8")
     print(f"wrote {args.profile} policy to {out}")
     if out.suffix != ".json" and not has_yaml:
-        print("note: reading a YAML policy needs pyyaml: pip install 'mcp-callguard[yaml]'", file=sys.stderr)
+        print("note: reading a YAML policy needs pyyaml: pip install 'callguard-mcp[yaml]'", file=sys.stderr)
     print(f"validate with: mcp-callguard check --policy {out}")
     return 0
 

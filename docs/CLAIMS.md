@@ -3,10 +3,10 @@
 Each row pairs a claim made in the docs with the file that implements it (or
 the test that proves it end-to-end). If a claim has no row here, treat it as
 unproven and file a bug. To verify a row: open the file; to verify the behavior: run
-`PYTHONPATH=src .venv/bin/python -m pytest -q tests` (95 tests) and the
+`PYTHONPATH=src .venv/bin/python -m pytest -q tests` and the
 runnable examples in `examples/`.
 
-Version claimed: 0.1.0 beta. Not yet on PyPI — install from source.
+Version claimed: 0.1.0 beta.
 
 ## The pipeline
 

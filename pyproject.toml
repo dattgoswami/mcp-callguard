@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mcp-callguard"
+name = "callguard-mcp"
 version = "0.1.0"
 description = "MCP firewall / agent security gateway: policy enforcement, secret & PII redaction, prompt-injection defense, and audit for Model Context Protocol traffic."
 readme = "README.md"
@@ -44,15 +44,17 @@ yaml = ["pyyaml>=5.4"]
 http = ["starlette>=0.37", "uvicorn>=0.29", "httpx>=0.27"]
 # Official MCP python SDK integration helpers.
 mcp = ["mcp>=1.0"]
-all = ["mcp-callguard[yaml,http,mcp]"]
+all = ["callguard-mcp[yaml,http,mcp]"]
 dev = [
-    "mcp-callguard[yaml,http]",
+    "callguard-mcp[yaml,http]",
     "pytest>=8",
     "pytest-asyncio>=0.23",
 ]
 
 [project.scripts]
 mcp-callguard = "mcp_callguard.cli:main"
+# Same name as the PyPI package, so `uvx callguard-mcp` works.
+callguard-mcp = "mcp_callguard.cli:main"
 mcpcg = "mcp_callguard.cli:main"
 
 [project.urls]
