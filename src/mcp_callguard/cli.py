@@ -13,12 +13,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import importlib.util
 import json
 import sys
 from collections import Counter
 from pathlib import Path
 
 from . import __version__
+from ._json_profiles import JSON_PROFILES
 from .audit import DEFAULT_AUDIT_DIR
 from .config import PolicyError, load_policy
 from .firewall import Firewall
@@ -138,12 +140,24 @@ def _load_firewall(policy_path: str | None) -> Firewall:
 
 # ----------------------------------------------------------------------
 def cmd_init(args: argparse.Namespace) -> int:
-    out = Path(args.out)
+    has_yaml = importlib.util.find_spec("yaml") is not None
+    # The core has no dependencies, so without pyyaml the default is a JSON
+    # policy: whatever `init` writes, `check` and `wrap` must be able to read.
+    out = Path(args.out or ("mcp-callguard.yaml" if has_yaml else "mcp-callguard.json"))
+    if out.suffix not in (".yaml", ".yml", ".json"):
+        print(f"unsupported policy format {out.suffix!r} (use .yaml, .yml, or .json)", file=sys.stderr)
+        return 1
     if out.exists() and not args.force:
         print(f"refusing to overwrite {out} (use --force)", file=sys.stderr)
         return 1
-    out.write_text(PROFILES[args.profile], encoding="utf-8")
+    if out.suffix == ".json":
+        text = json.dumps(JSON_PROFILES[args.profile], indent=2) + "\n"
+    else:
+        text = PROFILES[args.profile]
+    out.write_text(text, encoding="utf-8")
     print(f"wrote {args.profile} policy to {out}")
+    if out.suffix != ".json" and not has_yaml:
+        print("note: reading a YAML policy needs pyyaml: pip install 'mcp-callguard[yaml]'", file=sys.stderr)
     print(f"validate with: mcp-callguard check --policy {out}")
     return 0
 
@@ -303,7 +317,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("init", help="write a starter policy file")
-    p.add_argument("--out", default="mcp-callguard.yaml")
+    p.add_argument("--out", help="policy file to write; .json or .yaml "
+                   "(default: mcp-callguard.yaml, or .json when pyyaml is not installed)")
     p.add_argument("--profile", choices=sorted(PROFILES), default="balanced")
     p.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_init)

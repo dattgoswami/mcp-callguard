@@ -66,7 +66,7 @@ with the zero-dependency core.
 ## Write a policy, validate it, try an attack
 
 ```bash
-mcp-callguard init                               # writes mcp-callguard.yaml (balanced profile)
+mcp-callguard init                               # writes mcp-callguard.yaml, or .json without pyyaml
 mcp-callguard check --policy mcp-callguard.yaml  # validate + show what's enabled
 mcp-callguard simulate --direction response examples/messages/secret-leak.json
 ```
