@@ -1,0 +1,44 @@
+# mcp-firewall policy — strict profile (zero trust)
+# Every tool must be explicitly allowed; everything else denied. Use for
+# production agents with a known, fixed tool surface.
+version: 1
+mode: enforce
+default_tool_action: deny
+
+servers:
+  default:
+    tools:
+      allow: ["get_*", "list_*", "search_*", "read_*"]
+      approve: ["create_*", "update_*", "write_*", "send_*"]
+      deny: ["delete_*", "drop_*", "*admin*"]
+    filter_tools: true
+    arg_rules: []
+
+inspectors:
+  secrets: {enabled: true, action: deny}
+  pii: {enabled: true, action: redact, entities: [email, ssn, credit_card, phone]}
+  prompt_injection: {enabled: true, action: deny, sensitivity: high}
+  tool_integrity: {enabled: true, action: deny}
+  filesystem: {enabled: true, action: deny}
+  egress:
+    enabled: true
+    action: deny
+    block_private_ips: true
+    allow_domains: []    # add your API domains, empty = any public domain
+  limits:
+    enabled: true
+    max_request_bytes: 262144
+    max_response_bytes: 1048576
+  taint: {enabled: true, action: deny}
+  rate_limit:
+    enabled: true
+    per_tool: "30/minute"
+    per_session: "300/hour"
+
+approvals:
+  provider: webhook
+  webhook_url: "http://localhost:9000/approve"   # replace with your endpoint
+  timeout_seconds: 120
+
+audit:
+  path: ~/.mcp-firewall/audit.jsonl

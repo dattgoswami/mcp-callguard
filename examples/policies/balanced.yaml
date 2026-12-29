@@ -1,0 +1,33 @@
+# mcp-firewall policy — balanced profile
+# Redacts secrets/PII, blocks high-confidence injection and integrity
+# attacks, gates dangerous tools behind approval once the session has seen
+# untrusted content. Sensible default for most agent teams.
+version: 1
+mode: enforce
+default_tool_action: allow
+
+servers:
+  default:
+    tools:
+      deny: []          # e.g. ["delete_*", "drop_*"]
+      approve: []       # e.g. ["send_*", "create_pull_request"]
+    filter_tools: true
+
+inspectors:
+  secrets: {enabled: true, action: redact}
+  pii: {enabled: true, action: redact, entities: [email, ssn, credit_card]}
+  prompt_injection: {enabled: true, action: deny, sensitivity: medium}
+  tool_integrity: {enabled: true, action: deny}
+  filesystem: {enabled: true, action: deny}
+  egress: {enabled: true, action: deny, block_private_ips: true}
+  limits: {enabled: true}
+  taint: {enabled: true, action: require_approval}
+  rate_limit: {enabled: false}   # opt in: {per_tool: "30/minute"}
+
+approvals:
+  provider: cli          # cli | webhook | auto
+  timeout_seconds: 120
+  remember_seconds: 300
+
+audit:
+  path: ~/.mcp-firewall/audit.jsonl

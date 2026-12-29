@@ -1,0 +1,19 @@
+# mcp-firewall policy — monitor profile
+# Logs everything, blocks nothing. Start here: run your agent, then
+# `mcp-firewall audit summary` to see what enforce mode WOULD have done.
+version: 1
+mode: monitor
+default_tool_action: allow
+
+inspectors:
+  secrets: {enabled: true}
+  pii: {enabled: true}
+  prompt_injection: {enabled: true, sensitivity: high}
+  tool_integrity: {enabled: true}
+  filesystem: {enabled: true}
+  egress: {enabled: true}
+  limits: {enabled: true}
+  taint: {enabled: true}
+
+audit:
+  path: ~/.mcp-firewall/audit.jsonl

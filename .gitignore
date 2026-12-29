@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Local policy, audit logs and environment files
+/mcp-firewall.yaml
+audit.jsonl
+.env
+
+# Editor & OS noise
+.DS_Store
+.idea/
+.vscode/
