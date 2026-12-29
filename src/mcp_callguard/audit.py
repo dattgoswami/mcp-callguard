@@ -21,7 +21,7 @@ from typing import Any, TextIO
 from .inspectors.secrets import redact_for_log
 from .types import MCPEvent, Verdict
 
-DEFAULT_AUDIT_DIR = Path(os.environ.get("MCP_FIREWALL_HOME", "~/.mcp-firewall")).expanduser()
+DEFAULT_AUDIT_DIR = Path(os.environ.get("MCP_CALLGUARD_HOME", "~/.mcp-callguard")).expanduser()
 
 
 def _scrub(value: Any) -> Any:

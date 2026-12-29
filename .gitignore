@@ -8,7 +8,7 @@ build/
 dist/
 
 # Local policy, audit logs and environment files
-/mcp-firewall.yaml
+/mcp-callguard.yaml
 audit.jsonl
 .env
 

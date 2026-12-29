@@ -1,22 +1,22 @@
 # Gateway integration: ferrum-gateway & pingora
 
-mcp-firewall is designed to compose with an edge gateway rather than replace it. This guide covers the concrete topologies for [ferrum-gateway](https://github.com/dattgoswami/ferrum-gateway) (a Pingora-based Rust gateway with its own MCP governance layer) and for raw [pingora](https://github.com/cloudflare/pingora) services. The split that works:
+mcp-callguard is designed to compose with an edge gateway rather than replace it. This guide covers the concrete topologies for [ferrum-gateway](https://github.com/dattgoswami/ferrum-gateway) (a Pingora-based Rust gateway with its own MCP governance layer) and for raw [pingora](https://github.com/cloudflare/pingora) services. The split that works:
 
 - **Rust edge (ferrum/pingora):** TLS, routing, load balancing, retries, circuit breaking, auth, coarse per-tool allow/deny — microsecond-fast, in-process.
 - **Python firewall (this project):** deep content inspection — secrets/PII redaction, prompt-injection heuristics, tool integrity pinning, taint tracking, approvals — the parts that want the Python ecosystem and fast policy iteration.
 
 ## Shared wire conventions
 
-mcp-firewall deliberately mirrors ferrum-gateway's MCP contract, so a denial looks identical to clients no matter which layer produced it:
+mcp-callguard deliberately mirrors ferrum-gateway's MCP contract, so a denial looks identical to clients no matter which layer produced it:
 
-| Convention | ferrum-gateway | mcp-firewall |
+| Convention | ferrum-gateway | mcp-callguard |
 |---|---|---|
 | One JSON-RPC message per POST, batches rejected | `-32600` | `-32600` |
 | Policy denial | HTTP 200 + JSON-RPC error `-32001` | same (or `isError` tool result for `tools/call`) |
 | Approval required | `-32002` | `-32002` |
 | Protected path | `-32003` | same glob dialect (`*`, `**`, `?`), same argument keys (`path`, `file`, `file_path`, `filepath`, `cwd`, `workspace`, `directory`, `dir`, `paths[]`, `files[]`) |
 | Session correlation | `x-ferrum-session-id`, `x-ferrum-run-id` | read + forwarded; also `Mcp-Session-Id` |
-| Rejection marker | `x-ferrum-mcp-rejection` response header | `x-mcpfw-rejection` |
+| Rejection marker | `x-ferrum-mcp-rejection` response header | `x-mcp-callguard-rejection` |
 | Tool decision order | deny > approval > allow > default | identical (plus glob patterns) |
 
 ## Topology A — firewall behind ferrum (recommended start)
@@ -24,7 +24,7 @@ mcp-firewall deliberately mirrors ferrum-gateway's MCP contract, so a denial loo
 Ferrum stays the front door; the firewall becomes the MCP route's upstream; the real MCP server sits behind the firewall.
 
 ```
-agent ──HTTP──▶ ferrum-gateway ──▶ mcp-firewall serve ──▶ real MCP server
+agent ──HTTP──▶ ferrum-gateway ──▶ mcp-callguard serve ──▶ real MCP server
                 (TLS, auth,          (deep inspection,
                  rate limits,         redaction, taint,
                  coarse policy)       approvals, audit)
@@ -48,7 +48,7 @@ allow_tools = ["github/get_issue", "github/list_issues"]
 firewall side:
 
 ```bash
-mcp-firewall serve --policy policy.yaml \
+mcp-callguard serve --policy policy.yaml \
     --route github=http://127.0.0.1:9400/mcp \
     --listen 127.0.0.1:8848
 ```
@@ -63,11 +63,11 @@ Notes:
 Use when you want the firewall to see traffic *before* any gateway transformation, or while ferrum adoption is still partial:
 
 ```
-agent ──▶ mcp-firewall serve ──▶ ferrum-gateway (kind = "mcp") ──▶ MCP server
+agent ──▶ mcp-callguard serve ──▶ ferrum-gateway (kind = "mcp") ──▶ MCP server
 ```
 
 ```bash
-mcp-firewall serve --policy policy.yaml \
+mcp-callguard serve --policy policy.yaml \
     --route tools=http://ferrum-host:8080/mcp \
     --listen 127.0.0.1:8848
 ```
@@ -76,7 +76,7 @@ The firewall propagates request headers upstream, so per-route auth (`auth = "ap
 
 ## Topology C — observe-only audit sink for ferrum
 
-ferrum's `[metering.tokengate]` sink batch-POSTs usage/decision events to `{endpoint}/v1/events`. The firewall exposes a compatible endpoint and folds those events into its own JSONL audit trail — one place to run `mcp-firewall audit summary`:
+ferrum's `[metering.tokengate]` sink batch-POSTs usage/decision events to `{endpoint}/v1/events`. The firewall exposes a compatible endpoint and folds those events into its own JSONL audit trail — one place to run `mcp-callguard audit summary`:
 
 ```toml
 [metering.tokengate]
@@ -109,7 +109,7 @@ Contract details for the Rust side:
 
 For a hand-rolled `pingora-proxy` service (no ferrum), two options:
 
-1. **Chain hop** (no Rust changes): route MCP traffic to `mcp-firewall serve` as a normal HTTP upstream, exactly like topology A. SSE/streaming responses pass through the firewall's event-by-event inspector.
+1. **Chain hop** (no Rust changes): route MCP traffic to `mcp-callguard serve` as a normal HTTP upstream, exactly like topology A. SSE/streaming responses pass through the firewall's event-by-event inspector.
 2. **Decision callout**: in your `ProxyHttp::request_filter`, buffer the JSON-RPC body (MCP requests are small; enforce a body limit first), POST it to `/v1/decide`, and short-circuit a 200 + JSON-RPC error response on deny — mirroring the HTTP-200-carries-failure convention so intermediaries never retry policy denials.
 
 ## stdio at the edge of the mesh
@@ -118,7 +118,7 @@ Gateway topologies cover HTTP MCP servers. For the (still very common) stdio ser
 
 ```jsonc
 { "mcpServers": { "github": {
-    "command": "mcp-firewall",
+    "command": "mcp-callguard",
     "args": ["wrap", "--policy", "policy.yaml", "--server", "github",
              "--", "npx", "-y", "@modelcontextprotocol/server-github"] } } }
 ```

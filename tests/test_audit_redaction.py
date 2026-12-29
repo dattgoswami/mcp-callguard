@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from mcp_firewall import Action, Firewall
-from mcp_firewall.audit import AuditLog
-from mcp_firewall.types import Direction, Finding, MCPEvent, Verdict
+from mcp_callguard import Action, Firewall
+from mcp_callguard.audit import AuditLog
+from mcp_callguard.types import Direction, Finding, MCPEvent, Verdict
 
 AWS_KEY = "AKIAIOSFODNN7EXAMPLE"  # AWS's documented example key
 GITHUB_TOKEN = "ghp_" + "a1B2" * 9

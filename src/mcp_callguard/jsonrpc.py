@@ -89,7 +89,7 @@ def error_response(request_id: Any, message: str, code: int = FIREWALL_DENIED_CO
     return {
         "jsonrpc": "2.0",
         "id": request_id,
-        "error": {"code": code, "message": message, "data": {"source": "mcp-firewall"}},
+        "error": {"code": code, "message": message, "data": {"source": "mcp-callguard"}},
     }
 
 
@@ -109,7 +109,7 @@ def blocked_tool_response(request_id: Any, reason: str) -> dict[str, Any]:
             "content": [
                 {
                     "type": "text",
-                    "text": f"Blocked by MCP Firewall: {reason}",
+                    "text": f"Blocked by MCP Callguard: {reason}",
                 }
             ],
             "isError": True,

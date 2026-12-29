@@ -1,6 +1,6 @@
 """The Firewall facade — the one object integrations talk to.
 
-    from mcp_firewall import Firewall
+    from mcp_callguard import Firewall
 
     fw = Firewall.from_file("policy.yaml")
     verdict = fw.check(message, direction="request", server="github",
@@ -84,7 +84,7 @@ class Firewall:
             new_policy = load_policy(self.policy.source_path)
             new_engine = Engine(new_policy, create_inspectors(new_policy.inspectors))
         except Exception as exc:
-            print(f"mcp-firewall: policy reload failed, keeping previous policy: {exc}", file=sys.stderr)
+            print(f"mcp-callguard: policy reload failed, keeping previous policy: {exc}", file=sys.stderr)
             return False
         self.policy = new_policy
         self.engine = new_engine

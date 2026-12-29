@@ -4,8 +4,8 @@ For agents that use the MCP SDK directly (or frameworks built on it), wrap
 the session once and every list_tools/call_tool flows through the firewall:
 
     from mcp import ClientSession
-    from mcp_firewall import Firewall
-    from mcp_firewall.integrations import guard_client_session
+    from mcp_callguard import Firewall
+    from mcp_callguard.integrations import guard_client_session
 
     fw = Firewall.from_file("policy.yaml")
     async with ClientSession(read, write) as session:
@@ -107,7 +107,7 @@ class GuardedClientSession:
 
         return CallToolResult(
             content=[TextContent(type="text",
-                                 text=f"Blocked by MCP Firewall: {verdict.reason or 'policy'}")],
+                                 text=f"Blocked by MCP Callguard: {verdict.reason or 'policy'}")],
             isError=True,
         )
 

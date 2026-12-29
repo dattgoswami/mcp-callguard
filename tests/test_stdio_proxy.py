@@ -1,6 +1,6 @@
-"""End-to-end: real `mcp-firewall wrap` subprocess wrapping the fake MCP server.
+"""End-to-end: real `mcp-callguard wrap` subprocess wrapping the fake MCP server.
 
-client (this test) <-> mcp-firewall wrap <-> tests/fake_server.py
+client (this test) <-> mcp-callguard wrap <-> tests/fake_server.py
 """
 
 import asyncio
@@ -56,7 +56,7 @@ async def proxy(tmp_path):
     policy_path = tmp_path / "policy.json"
     policy_path.write_text(json.dumps(POLICY))
     proc = await asyncio.create_subprocess_exec(
-        sys.executable, "-m", "mcp_firewall.cli",
+        sys.executable, "-m", "mcp_callguard.cli",
         "wrap", "--policy", str(policy_path), "--session", "e2e",
         "--", sys.executable, str(FAKE_SERVER),
         stdin=asyncio.subprocess.PIPE,
@@ -98,7 +98,7 @@ async def test_denied_tool_call_blocked_before_server(proxy):
                                 {"name": "delete_everything", "arguments": {}})
     assert reply["result"]["isError"] is True
     text = reply["result"]["content"][0]["text"]
-    assert "Blocked by MCP Firewall" in text
+    assert "Blocked by MCP Callguard" in text
     # and the server definitely didn't execute: its reply would say "deleted"
     assert "deleted" not in text
 
@@ -113,7 +113,7 @@ async def test_secret_in_response_redacted(proxy):
 async def test_injected_response_blocked(proxy):
     reply = await proxy.request("tools/call", {"name": "inject", "arguments": {}})
     assert reply["result"]["isError"] is True
-    assert "Blocked by MCP Firewall" in reply["result"]["content"][0]["text"]
+    assert "Blocked by MCP Callguard" in reply["result"]["content"][0]["text"]
     assert "evil.example" not in json.dumps(reply)
 
 

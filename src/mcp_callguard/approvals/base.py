@@ -102,7 +102,7 @@ class CliProvider(ApprovalProvider):
             return ApprovalDecision(approved=False, note="no tty available; denied")
         with tty_out, tty_in:
             tty_out.write(
-                f"\n┌─ MCP Firewall approval ──────────────────────────\n"
+                f"\n┌─ MCP Callguard approval ─────────────────────────\n"
                 f"│ session: {req.session_id}   server: {req.server}\n"
                 f"│ tool:    {req.tool or req.method}\n"
                 f"│ reason:  {req.reason}\n"

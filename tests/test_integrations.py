@@ -2,8 +2,8 @@
 
 import pytest
 
-from mcp_firewall import Firewall
-from mcp_firewall.integrations import ToolBlockedError, guard_tool
+from mcp_callguard import Firewall
+from mcp_callguard.integrations import ToolBlockedError, guard_tool
 
 POLICY = {
     "servers": {"default": {"tools": {"deny": ["dangerous_*"], "approve": ["gated_*"]}}},
@@ -41,7 +41,7 @@ def test_denied_tool_as_result():
     def wipe() -> str:
         raise AssertionError("must never run")
 
-    assert "Blocked by MCP Firewall" in wipe()
+    assert "Blocked by MCP Callguard" in wipe()
 
 
 def test_result_redaction():

@@ -7,8 +7,8 @@ import pytest
 from starlette.testclient import TestClient
 
 import fake_server
-from mcp_firewall import Firewall
-from mcp_firewall.proxy.http import create_app
+from mcp_callguard import Firewall
+from mcp_callguard.proxy.http import create_app
 
 POLICY = {
     "mode": "enforce",
@@ -83,7 +83,7 @@ def test_denied_tool_http200_with_rejection_header(client):
     assert response.status_code == 200
     body = response.json()
     assert body["result"]["isError"] is True
-    assert "x-mcpfw-rejection" in response.headers
+    assert "x-mcp-callguard-rejection" in response.headers
 
 
 def test_batch_rejected(client):

@@ -4,12 +4,12 @@ import time
 
 import pytest
 
-from mcp_firewall import Action, Firewall
+from mcp_callguard import Action, Firewall
 
 
 def make_fw(inspectors: dict, mode: str = "enforce") -> Firewall:
     # disable everything, then enable only what the test targets
-    from mcp_firewall.inspectors import available_inspectors
+    from mcp_callguard.inspectors import available_inspectors
 
     config = {name: {"enabled": False} for name in available_inspectors()}
     config.update(inspectors)
@@ -272,7 +272,7 @@ class TestFilesystem:
         assert v.action is Action.DENY
 
     def test_ferrum_glob_dialect(self):
-        from mcp_firewall.inspectors.filesystem import glob_to_regex
+        from mcp_callguard.inspectors.filesystem import glob_to_regex
 
         assert glob_to_regex("**/.git/**").match("a/b/.git/config")
         assert glob_to_regex(".env.*").match(".env.local")
@@ -352,7 +352,7 @@ class TestRateLimit:
         assert results == [Action.ALLOW, Action.ALLOW, Action.DENY]
 
     def test_bad_rate_spec(self):
-        from mcp_firewall.inspectors.rate_limit import parse_rate
+        from mcp_callguard.inspectors.rate_limit import parse_rate
 
         with pytest.raises(ValueError):
             parse_rate("banana")

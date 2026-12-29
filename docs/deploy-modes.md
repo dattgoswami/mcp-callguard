@@ -7,8 +7,8 @@ checkpoint physically sits.
 
 | # | Mode | Command / API | Needs | Transport |
 |---|------|---------------|-------|-----------|
-| 1 | **Stdio wrapper** | `mcp-firewall wrap --policy p.yaml -- <server cmd>` | core (zero deps) | newline JSON-RPC over stdio |
-| 2 | **HTTP reverse proxy** | `mcp-firewall serve --policy p.yaml --route name=url` | `[http]` extra | streamable HTTP, JSON + SSE |
+| 1 | **Stdio wrapper** | `mcp-callguard wrap --policy p.yaml -- <server cmd>` | core (zero deps) | newline JSON-RPC over stdio |
+| 2 | **HTTP reverse proxy** | `mcp-callguard serve --policy p.yaml --route name=url` | `[http]` extra | streamable HTTP, JSON + SSE |
 | 3 | **Embedded** | `@guard_tool(fw, …)` / `guard_client_session(session, fw)` | core (zero deps) | none — in-process |
 | 4 | **Edge decision API** | `POST /v1/decide` on the `serve` app | `[http]` extra | ext-authz style JSON |
 
@@ -33,7 +33,7 @@ rather than passes (fail closed). Runnable offline demo:
 Point the client at the proxy, the proxy at the upstream MCP endpoint:
 
 ```bash
-mcp-firewall serve --policy policy.yaml \
+mcp-callguard serve --policy policy.yaml \
     --route linear=https://mcp.linear.app/mcp --listen 127.0.0.1:8848
 # client → http://127.0.0.1:8848/mcp/linear
 ```
@@ -44,7 +44,7 @@ per client.
 
 **Semantics worth knowing:** one JSON-RPC message per POST; denials are
 HTTP 200 with a JSON-RPC error (`-32001`/`-32002`) plus an
-`x-mcpfw-rejection` header, so intermediaries never retry a denial; SSE
+`x-mcp-callguard-rejection` header, so intermediaries never retry a denial; SSE
 streams are inspected event by event; sessions key off `Mcp-Session-Id`.
 Needs the `http` extra: `pip install -e '.[http]'` from a checkout (not on
 PyPI). `examples/reverse_proxy_fake_server.py` demonstrates this mode's
@@ -57,8 +57,8 @@ LangChain, OpenAI Agents SDK, CrewAI, custom loops) or an official
 `mcp`-SDK `ClientSession` directly.
 
 ```python
-from mcp_firewall import Firewall
-from mcp_firewall.integrations import guard_tool
+from mcp_callguard import Firewall
+from mcp_callguard.integrations import guard_tool
 
 fw = Firewall.from_file("policy.yaml")
 

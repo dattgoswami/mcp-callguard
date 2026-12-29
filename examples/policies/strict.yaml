@@ -1,4 +1,4 @@
-# mcp-firewall policy — strict profile (zero trust)
+# mcp-callguard policy — strict profile (zero trust)
 # Every tool must be explicitly allowed; everything else denied. Use for
 # production agents with a known, fixed tool surface.
 version: 1
@@ -41,4 +41,4 @@ approvals:
   timeout_seconds: 120
 
 audit:
-  path: ~/.mcp-firewall/audit.jsonl
+  path: ~/.mcp-callguard/audit.jsonl

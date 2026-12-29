@@ -1,4 +1,4 @@
-"""Embedding mcp-firewall in a plain Python agent — no MCP transport needed.
+"""Embedding mcp-callguard in a plain Python agent — no MCP transport needed.
 
 Run:  python examples/embedded_agent.py
 
@@ -7,8 +7,8 @@ prompt injection, then (as an injected model would) tries to exfiltrate a
 secret and run a shell command. Watch the firewall redact, taint, and gate.
 """
 
-from mcp_firewall import Firewall
-from mcp_firewall.integrations import ToolBlockedError, guard_tool
+from mcp_callguard import Firewall
+from mcp_callguard.integrations import ToolBlockedError, guard_tool
 
 POLICY = {
     "mode": "enforce",

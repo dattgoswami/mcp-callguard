@@ -2,7 +2,7 @@
 
 The MCP client launches *us* instead of the real server:
 
-    { "command": "mcp-firewall",
+    { "command": "mcp-callguard",
       "args": ["wrap", "--policy", "policy.yaml", "--server", "github",
                "--", "npx", "-y", "@modelcontextprotocol/server-github"] }
 
@@ -151,7 +151,7 @@ class StdioProxy:
                 line = await reader.readline()
             except (asyncio.LimitOverrunError, ValueError):
                 # line too long to even parse: cannot inspect -> fail closed
-                print("mcp-firewall: dropping oversized message line", file=sys.stderr)
+                print("mcp-callguard: dropping oversized message line", file=sys.stderr)
                 continue
             if not line:
                 break
@@ -193,7 +193,7 @@ class StdioProxy:
             outbound = verdict.transformed_message or message
         except Exception as exc:
             # the firewall itself failing must not silently pass traffic
-            print(f"mcp-firewall: internal error, blocking message: {exc!r}", file=sys.stderr)
+            print(f"mcp-callguard: internal error, blocking message: {exc!r}", file=sys.stderr)
             allowed, reason, outbound = False, f"firewall internal error: {exc}", message
 
         if allowed:
@@ -216,7 +216,7 @@ class StdioProxy:
         if method == jsonrpc.METHOD_TOOLS_CALL and self.on_deny == "tool_error":
             reply = jsonrpc.blocked_tool_response(msg_id, reason)
         else:
-            reply = jsonrpc.error_response(msg_id, f"Blocked by MCP Firewall: {reason}")
+            reply = jsonrpc.error_response(msg_id, f"Blocked by MCP Callguard: {reason}")
 
         if jsonrpc.is_request(message):
             # sender gets the refusal; recipient never sees the request

@@ -1,8 +1,8 @@
-"""Wrap a stdio MCP server with `mcp-firewall wrap` — the drop-in client setup.
+"""Wrap a stdio MCP server with `mcp-callguard wrap` — the drop-in client setup.
 
 This is exactly what an MCP client (Claude Code, Claude Desktop, Cursor …)
 does once you swap the server command for the firewall: the client launches
-mcp-firewall, mcp-firewall launches the real server as a child, and every
+mcp-callguard, mcp-callguard launches the real server as a child, and every
 JSON-RPC message crosses the policy engine in both directions. Here *we*
 play the client and wrap the offline test server, so the whole demo runs
 with no network and no extra dependencies.
@@ -16,14 +16,14 @@ and Cursor take the same command/args shape — see examples/client-configs.md):
       "mcpServers": {
         "fake": {
           "command": "python3",
-          "args": ["-m", "mcp_firewall.cli", "wrap",
+          "args": ["-m", "mcp_callguard.cli", "wrap",
                    "--policy", "policy.json", "--server", "fake",
                    "--", "python3", "tests/fake_server.py"]
         }
       }
     }
 
-(`mcp-firewall wrap … -- <cmd>` is the same thing once the package is
+(`mcp-callguard wrap … -- <cmd>` is the same thing once the package is
 installed; it is not yet on PyPI, so install from source / use `python -m`.)
 """
 
@@ -82,14 +82,14 @@ def tool_text(reply: dict) -> str:
 
 
 async def main() -> None:
-    with tempfile.TemporaryDirectory(prefix="mcpfw-wrap-demo-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="mcpcg-wrap-demo-") as tmp:
         policy_path = Path(tmp) / "policy.json"
         policy_path.write_text(json.dumps(POLICY))
 
         # the client's side of the bargain: launch the firewall, which
         # launches the real server (here: the offline fake) as its child
         proc = await asyncio.create_subprocess_exec(
-            sys.executable, "-m", "mcp_firewall.cli",
+            sys.executable, "-m", "mcp_callguard.cli",
             "wrap", "--policy", str(policy_path), "--session", "stdio-wrap-demo",
             "--", sys.executable, str(ROOT / "tests" / "fake_server.py"),
             stdin=asyncio.subprocess.PIPE,
@@ -121,7 +121,7 @@ async def main() -> None:
                 "tools/call", {"name": "delete_everything", "arguments": {}}
             )
             assert reply["result"]["isError"] is True
-            assert "Blocked by MCP Firewall" in tool_text(reply)
+            assert "Blocked by MCP Callguard" in tool_text(reply)
             assert "deleted" not in tool_text(reply)  # the server never ran it
             print("4) delete_everything -> DENIED before reaching the server:")
             print("   ", tool_text(reply))
@@ -146,7 +146,7 @@ async def main() -> None:
                 "tools/call", {"name": "inject", "arguments": {}}
             )
             assert reply["result"]["isError"] is True
-            assert "Blocked by MCP Firewall" in tool_text(reply)
+            assert "Blocked by MCP Callguard" in tool_text(reply)
             assert "evil.example" not in json.dumps(reply)
             print("7) inject -> hostile response DENIED on the way back:")
             print("   ", tool_text(reply))

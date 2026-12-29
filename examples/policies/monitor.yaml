@@ -1,6 +1,6 @@
-# mcp-firewall policy — monitor profile
+# mcp-callguard policy — monitor profile
 # Logs everything, blocks nothing. Start here: run your agent, then
-# `mcp-firewall audit summary` to see what enforce mode WOULD have done.
+# `mcp-callguard audit summary` to see what enforce mode WOULD have done.
 version: 1
 mode: monitor
 default_tool_action: allow
@@ -16,4 +16,4 @@ inspectors:
   taint: {enabled: true}
 
 audit:
-  path: ~/.mcp-firewall/audit.jsonl
+  path: ~/.mcp-callguard/audit.jsonl

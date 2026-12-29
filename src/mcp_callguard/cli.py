@@ -1,12 +1,12 @@
-"""mcp-firewall command line.
+"""mcp-callguard command line.
 
-    mcp-firewall init                          write a starter policy
-    mcp-firewall check  --policy p.yaml        validate a policy
-    mcp-firewall wrap   --policy p.yaml -- CMD wrap a stdio MCP server
-    mcp-firewall serve  --policy p.yaml --route github=http://host/mcp
-    mcp-firewall simulate --policy p.yaml --direction request msg.json
-    mcp-firewall audit  tail|summary
-    mcp-firewall inspectors                    list available inspectors
+    mcp-callguard init                          write a starter policy
+    mcp-callguard check  --policy p.yaml        validate a policy
+    mcp-callguard wrap   --policy p.yaml -- CMD wrap a stdio MCP server
+    mcp-callguard serve  --policy p.yaml --route github=http://host/mcp
+    mcp-callguard simulate --policy p.yaml --direction request msg.json
+    mcp-callguard audit  tail|summary
+    mcp-callguard inspectors                    list available inspectors
 """
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ from .firewall import Firewall
 
 PROFILES = {
     "monitor": """\
-# mcp-firewall policy — monitor profile
+# mcp-callguard policy — monitor profile
 # Logs everything, blocks nothing. Start here: run your agent, then
-# `mcp-firewall audit summary` to see what enforce mode WOULD have done.
+# `mcp-callguard audit summary` to see what enforce mode WOULD have done.
 version: 1
 mode: monitor
 default_tool_action: allow
@@ -43,10 +43,10 @@ inspectors:
   taint: {enabled: true}
 
 audit:
-  path: ~/.mcp-firewall/audit.jsonl
+  path: ~/.mcp-callguard/audit.jsonl
 """,
     "balanced": """\
-# mcp-firewall policy — balanced profile
+# mcp-callguard policy — balanced profile
 # Redacts secrets/PII, blocks high-confidence injection and integrity
 # attacks, gates dangerous tools behind approval once the session has seen
 # untrusted content. Sensible default for most agent teams.
@@ -78,10 +78,10 @@ approvals:
   remember_seconds: 300
 
 audit:
-  path: ~/.mcp-firewall/audit.jsonl
+  path: ~/.mcp-callguard/audit.jsonl
 """,
     "strict": """\
-# mcp-firewall policy — strict profile (zero trust)
+# mcp-callguard policy — strict profile (zero trust)
 # Every tool must be explicitly allowed; everything else denied. Use for
 # production agents with a known, fixed tool surface.
 version: 1
@@ -124,7 +124,7 @@ approvals:
   timeout_seconds: 120
 
 audit:
-  path: ~/.mcp-firewall/audit.jsonl
+  path: ~/.mcp-callguard/audit.jsonl
 """,
 }
 
@@ -132,7 +132,7 @@ audit:
 def _load_firewall(policy_path: str | None) -> Firewall:
     if policy_path:
         return Firewall.from_file(policy_path)
-    print("mcp-firewall: no --policy given; using built-in defaults (enforce mode)", file=sys.stderr)
+    print("mcp-callguard: no --policy given; using built-in defaults (enforce mode)", file=sys.stderr)
     return Firewall()
 
 
@@ -144,7 +144,7 @@ def cmd_init(args: argparse.Namespace) -> int:
         return 1
     out.write_text(PROFILES[args.profile], encoding="utf-8")
     print(f"wrote {args.profile} policy to {out}")
-    print(f"validate with: mcp-firewall check --policy {out}")
+    print(f"validate with: mcp-callguard check --policy {out}")
     return 0
 
 
@@ -296,14 +296,14 @@ def cmd_inspectors(args: argparse.Namespace) -> int:
 # ----------------------------------------------------------------------
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="mcp-firewall",
+        prog="mcp-callguard",
         description="MCP firewall / agent security gateway",
     )
-    parser.add_argument("--version", action="version", version=f"mcp-firewall {__version__}")
+    parser.add_argument("--version", action="version", version=f"mcp-callguard {__version__}")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("init", help="write a starter policy file")
-    p.add_argument("--out", default="mcp-firewall.yaml")
+    p.add_argument("--out", default="mcp-callguard.yaml")
     p.add_argument("--profile", choices=sorted(PROFILES), default="balanced")
     p.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_init)
@@ -338,7 +338,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("audit", help="inspect the audit log")
     p.add_argument("audit_cmd", choices=["tail", "summary"])
-    p.add_argument("--path", help="audit log path (default ~/.mcp-firewall/audit.jsonl)")
+    p.add_argument("--path", help="audit log path (default ~/.mcp-callguard/audit.jsonl)")
     p.add_argument("-n", type=int, default=20, help="lines for tail")
     p.set_defaults(fn=cmd_audit)
 

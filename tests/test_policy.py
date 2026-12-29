@@ -1,6 +1,6 @@
 import pytest
 
-from mcp_firewall import Action, PolicyError, load_policy, policy_from_dict
+from mcp_callguard import Action, PolicyError, load_policy, policy_from_dict
 
 
 def test_empty_policy_defaults():
@@ -16,7 +16,7 @@ def test_unknown_root_key_rejected():
 
 
 def test_unknown_inspector_rejected():
-    from mcp_firewall.inspectors import create_inspectors
+    from mcp_callguard.inspectors import create_inspectors
 
     policy = policy_from_dict({"inspectors": {"nonexistent_scanner": {}}})
     with pytest.raises(ValueError, match="nonexistent_scanner"):

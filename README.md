@@ -1,4 +1,4 @@
-# mcp-firewall
+# mcp-callguard
 
 **An MCP-aware firewall / security gateway for AI agents.** One policy engine, four ways to deploy it — wrap any stdio MCP server with zero code changes, reverse-proxy HTTP MCP servers, embed in Python agent code, or serve policy decisions to an edge gateway (ferrum-gateway / pingora / Envoy-style).
 
@@ -8,7 +8,7 @@
               │                                   ▲
               ▼                                   │
         ┌───────────────────────────────────────────┐
-        │                mcp-firewall               │
+        │               mcp-callguard               │
         │  tool policy · secrets & PII redaction     │
         │  prompt-injection defense · tool pinning   │
         │  egress & path guards · rate limits        │
@@ -37,10 +37,10 @@ Heuristics are not a guarantee — that's why the design is **defense in depth**
 
 ## Install
 
-Install from source. This project is **not on PyPI**: the `mcp-firewall` package there is a different, unrelated project, so `pip install mcp-firewall` will not give you this code.
+Install from source. This project is **not on PyPI** yet, so `pip install mcp-callguard` will not work.
 
 ```bash
-git clone https://github.com/dattgoswami/mcp-firewall && cd mcp-firewall
+git clone https://github.com/dattgoswami/mcp-callguard && cd mcp-callguard
 pip install -e '.[yaml]'      # core + YAML policies
 pip install -e '.[http]'      # HTTP reverse proxy + decision API
 pip install -e '.[all]'       # everything incl. mcp SDK helpers
@@ -51,8 +51,8 @@ Plain `pip install -e .` installs the zero-dependency core, which is all the std
 ## 60-second start
 
 ```bash
-mcp-firewall init                     # writes mcp-firewall.yaml (balanced profile)
-mcp-firewall check --policy mcp-firewall.yaml
+mcp-callguard init                     # writes mcp-callguard.yaml (balanced profile)
+mcp-callguard check --policy mcp-callguard.yaml
 ```
 
 ### Mode 1 — wrap a stdio server (zero code changes)
@@ -66,8 +66,8 @@ Change one line in your MCP client config (`.mcp.json`, Claude Desktop, Cursor, 
 
 // after
 { "mcpServers": { "github": {
-    "command": "mcp-firewall",
-    "args": ["wrap", "--policy", "mcp-firewall.yaml", "--server", "github",
+    "command": "mcp-callguard",
+    "args": ["wrap", "--policy", "mcp-callguard.yaml", "--server", "github",
              "--", "npx", "-y", "@modelcontextprotocol/server-github"] } } }
 ```
 
@@ -76,7 +76,7 @@ Everything the model sends and receives now passes through the policy engine. De
 ### Mode 2 — HTTP reverse proxy (for streamable-HTTP MCP servers)
 
 ```bash
-mcp-firewall serve --policy mcp-firewall.yaml \
+mcp-callguard serve --policy mcp-callguard.yaml \
     --route github=http://localhost:9101/mcp \
     --route files=http://localhost:9102/mcp \
     --listen 127.0.0.1:8848
@@ -87,10 +87,10 @@ Point clients at `http://127.0.0.1:8848/mcp/github`. JSON and SSE responses are 
 ### Mode 3 — embedded in Python agent code
 
 ```python
-from mcp_firewall import Firewall
-from mcp_firewall.integrations import guard_tool
+from mcp_callguard import Firewall
+from mcp_callguard.integrations import guard_tool
 
-fw = Firewall.from_file("mcp-firewall.yaml")
+fw = Firewall.from_file("mcp-callguard.yaml")
 
 @guard_tool(fw, server="local")
 def run_query(sql: str) -> str:
@@ -100,7 +100,7 @@ def run_query(sql: str) -> str:
 Works with any framework whose tools are Python callables (LangChain, OpenAI Agents SDK, CrewAI, custom loops). Using the official `mcp` SDK directly:
 
 ```python
-from mcp_firewall.integrations import guard_client_session
+from mcp_callguard.integrations import guard_client_session
 
 guarded = guard_client_session(session, fw, server="github")
 tools = await guarded.list_tools()          # filtered + integrity-pinned
@@ -110,7 +110,7 @@ result = await guarded.call_tool("get_issue", {"id": 42})
 ### Mode 4 — decision API (policy sidecar for gateways)
 
 ```bash
-mcp-firewall serve --policy p.yaml --route _unused=http://localhost:1/mcp
+mcp-callguard serve --policy p.yaml --route _unused=http://localhost:1/mcp
 curl -s localhost:8848/v1/decide -d '{
   "message": {"jsonrpc":"2.0","id":1,"method":"tools/call",
                "params":{"name":"delete_repo","arguments":{}}},
@@ -158,25 +158,25 @@ approvals:
   remember_seconds: 300        # "[a]lways" grants cached per session/tool
 
 audit:
-  path: ~/.mcp-firewall/audit.jsonl
+  path: ~/.mcp-callguard/audit.jsonl
 ```
 
-Patterns are globs (`get_*`); prefix `re:` for regex. Policies hot-reload on file change. Start with `mcp-firewall init --profile monitor|balanced|strict`.
+Patterns are globs (`get_*`); prefix `re:` for regex. Policies hot-reload on file change. Start with `mcp-callguard init --profile monitor|balanced|strict`.
 
 ### Operating it
 
 ```bash
-mcp-firewall simulate --policy p.yaml --direction request msg.json   # test one message
-mcp-firewall audit tail            # recent decisions
-mcp-firewall audit summary         # verdict/finding counts — run after monitor mode
-mcp-firewall inspectors            # list built-ins (+ your plugins)
+mcp-callguard simulate --policy p.yaml --direction request msg.json   # test one message
+mcp-callguard audit tail            # recent decisions
+mcp-callguard audit summary         # verdict/finding counts — run after monitor mode
+mcp-callguard inspectors            # list built-ins (+ your plugins)
 ```
 
 ### Custom inspectors
 
 ```python
-from mcp_firewall import register, Finding, Action, Severity
-from mcp_firewall.inspectors import Inspector
+from mcp_callguard import register, Finding, Action, Severity
+from mcp_callguard.inspectors import Inspector
 
 @register("no_weekend_deploys")
 class NoWeekendDeploys(Inspector):
@@ -188,17 +188,17 @@ class NoWeekendDeploys(Inspector):
                           severity=Severity.HIGH)
 ```
 
-Register via the `mcp_firewall.inspectors` entry-point group to ship inspectors as packages. Enable in policy: `inspectors: {no_weekend_deploys: {enabled: true}}`.
+Register via the `mcp_callguard.inspectors` entry-point group to ship inspectors as packages. Enable in policy: `inspectors: {no_weekend_deploys: {enabled: true}}`.
 
 ## Rollout path
 
 1. **Monitor** — `mode: monitor`, run your agent normally, nothing is blocked.
-2. **Review** — `mcp-firewall audit summary`: what would have been denied/redacted?
+2. **Review** — `mcp-callguard audit summary`: what would have been denied/redacted?
 3. **Enforce** — flip to `mode: enforce`; tune `approve:` lists for the gray areas.
 
 ## Gateway integration (ferrum-gateway / pingora)
 
-mcp-firewall speaks the same wire conventions as [ferrum-gateway](https://github.com/dattgoswami/ferrum-gateway)'s MCP governance layer: single JSON-RPC message per POST, HTTP 200 with JSON-RPC `error` for policy failures, shared error codes (`-32001 policy_denied`, `-32002 approval_required`, …), `x-ferrum-session-id` correlation, and an identical protected-path glob dialect. Chain them for defense in depth — coarse fast policy at the Rust edge, deep content inspection here. Details and topologies: [docs/gateway-integration.md](docs/gateway-integration.md).
+mcp-callguard speaks the same wire conventions as [ferrum-gateway](https://github.com/dattgoswami/ferrum-gateway)'s MCP governance layer: single JSON-RPC message per POST, HTTP 200 with JSON-RPC `error` for policy failures, shared error codes (`-32001 policy_denied`, `-32002 approval_required`, …), `x-ferrum-session-id` correlation, and an identical protected-path glob dialect. Chain them for defense in depth — coarse fast policy at the Rust edge, deep content inspection here. Details and topologies: [docs/gateway-integration.md](docs/gateway-integration.md).
 
 ## Design notes
 

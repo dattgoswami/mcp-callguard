@@ -1,6 +1,6 @@
 # Threat model
 
-What mcp-firewall defends against, mechanism by mechanism — and, just as
+What mcp-callguard defends against, mechanism by mechanism — and, just as
 deliberately, what each mechanism does **not** cover. Inspectors are patterns
 and heuristics, not a model that understands intent; this is one layer of
 defense in depth, not the last one.

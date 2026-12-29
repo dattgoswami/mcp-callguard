@@ -5,8 +5,8 @@ custom loops) ultimately call a Python function with keyword arguments and
 feed its string/JSON result back to the model. That's exactly the surface
 the firewall inspects, so one decorator covers all of them:
 
-    from mcp_firewall import Firewall
-    from mcp_firewall.integrations import guard_tool, ToolBlockedError
+    from mcp_callguard import Firewall
+    from mcp_callguard.integrations import guard_tool, ToolBlockedError
 
     fw = Firewall.from_file("policy.yaml")
 
@@ -36,7 +36,7 @@ from ..types import Verdict
 
 class ToolBlockedError(RuntimeError):
     def __init__(self, verdict: Verdict, tool: str) -> None:
-        super().__init__(f"tool {tool!r} blocked by MCP Firewall: {verdict.reason or 'policy'}")
+        super().__init__(f"tool {tool!r} blocked by MCP Callguard: {verdict.reason or 'policy'}")
         self.verdict = verdict
         self.tool = tool
 
@@ -114,7 +114,7 @@ def guard_tool(
 
         def _denied(verdict: Verdict) -> Any:
             if on_deny == "result":
-                return f"Blocked by MCP Firewall: {verdict.reason or 'policy'}"
+                return f"Blocked by MCP Callguard: {verdict.reason or 'policy'}"
             raise ToolBlockedError(verdict, tool_name)
 
         if inspect.iscoroutinefunction(fn):

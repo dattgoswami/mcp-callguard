@@ -8,7 +8,7 @@ replacement value via ``Finding.metadata["replacement"]`` keyed to
 
 Custom inspectors: subclass Inspector, register with ``@register("name")``,
 and enable via the policy's ``inspectors:`` block. Third-party packages can
-register through the ``mcp_firewall.inspectors`` entry-point group.
+register through the ``mcp_callguard.inspectors`` entry-point group.
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ def _load_entry_points() -> None:
     try:
         from importlib.metadata import entry_points
 
-        for ep in entry_points(group="mcp_firewall.inspectors"):
+        for ep in entry_points(group="mcp_callguard.inspectors"):
             cls = ep.load()
             _REGISTRY.setdefault(ep.name, cls)
     except Exception:  # pragma: no cover - never let plugin discovery break the firewall

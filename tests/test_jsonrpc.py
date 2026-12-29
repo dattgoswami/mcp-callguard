@@ -1,6 +1,6 @@
 import json
 
-from mcp_firewall import jsonrpc
+from mcp_callguard import jsonrpc
 
 
 def test_parse_and_dump_roundtrip():

@@ -1,9 +1,8 @@
 # Quickstart
 
-> **Install from source (below).** This project is **not on PyPI**. `pip
-> install mcp-firewall` installs a different, unrelated project. The core has
-> zero dependencies, so from a checkout, "install" can be as small as putting
-> `src/` on `PYTHONPATH`.
+> **Install from source (below).** This project is **not on PyPI** yet.
+> The core has zero dependencies, so from a checkout, "install" can be as
+> small as putting `src/` on `PYTHONPATH`.
 
 ## 0 → blocked, in about 60 seconds (no install at all)
 
@@ -22,7 +21,7 @@ What you just watched, in order:
    content in, dangerous tools locked),
 5. `sudo rm -rf /` **denied outright** by an argument rule.
 
-Every denial prints `Blocked by MCP Firewall: <reason>` — the same string an
+Every denial prints `Blocked by MCP Callguard: <reason>` — the same string an
 agent would receive as an `isError` tool result.
 
 ## Wrap a real stdio MCP server (the drop-in mode)
@@ -43,8 +42,8 @@ For your own client, swap the server command in `.mcp.json` /
 {
   "mcpServers": {
     "github": {
-      "command": "mcp-firewall",
-      "args": ["wrap", "--policy", "./mcp-firewall.yaml", "--server", "github",
+      "command": "mcp-callguard",
+      "args": ["wrap", "--policy", "./mcp-callguard.yaml", "--server", "github",
                "--", "npx", "-y", "@modelcontextprotocol/server-github"]
     }
   }
@@ -60,23 +59,23 @@ pip install -e '.[http]'    # + HTTP reverse proxy and /v1/decide
 pip install -e '.[all]'     # everything
 ```
 
-This puts `mcp-firewall` (and the short alias `mcpfw`) on your PATH. Until
-then, `python3 -m mcp_firewall.cli` is the same CLI, and JSON policies work
+This puts `mcp-callguard` (and the short alias `mcpcg`) on your PATH. Until
+then, `python3 -m mcp_callguard.cli` is the same CLI, and JSON policies work
 with the zero-dependency core.
 
 ## Write a policy, validate it, try an attack
 
 ```bash
-mcp-firewall init                              # writes mcp-firewall.yaml (balanced profile)
-mcp-firewall check --policy mcp-firewall.yaml  # validate + show what's enabled
-mcp-firewall simulate --direction response examples/messages/secret-leak.json
+mcp-callguard init                               # writes mcp-callguard.yaml (balanced profile)
+mcp-callguard check --policy mcp-callguard.yaml  # validate + show what's enabled
+mcp-callguard simulate --direction response examples/messages/secret-leak.json
 ```
 
 `simulate` prints the verdict JSON for one message and exits non-zero on a
 denial — the shipped attack samples (`examples/messages/`) cover a secret
 leak, a prompt injection, and an SSRF attempt. Start in `mode: monitor`
 (logs what enforce *would* do, changes nothing), read
-`mcp-firewall audit summary`, then switch to `enforce`.
+`mcp-callguard audit summary`, then switch to `enforce`.
 
 ## Where to next
 

@@ -5,7 +5,7 @@ in front and point the client at it:
 
     client ──POST /mcp──▶ firewall reverse proxy ──▶ upstream MCP server
 
-The production HTTP mode is `mcp-firewall serve` (src/mcp_firewall/proxy/
+The production HTTP mode is `mcp-callguard serve` (src/mcp_callguard/proxy/
 http.py): a Starlette app with streaming-SSE inspection and a /v1/decide
 ext-authz endpoint. It needs the [http] extra — `pip install
 -e '.[http]'` from a checkout (this project is not on PyPI). THIS example reproduces the same request/response decision flow
@@ -32,8 +32,8 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import fake_server  # tests/fake_server.py — the offline upstream MCP server
 
-from mcp_firewall import Firewall
-from mcp_firewall import jsonrpc
+from mcp_callguard import Firewall
+from mcp_callguard import jsonrpc
 
 POLICY = {
     "mode": "enforce",
@@ -52,7 +52,7 @@ POLICY = {
     "audit": {"enabled": False},
 }
 
-REJECTION_HEADER = "x-mcpfw-rejection"  # same convention as proxy/http.py
+REJECTION_HEADER = "x-mcp-callguard-rejection"  # same convention as proxy/http.py
 
 #: tool/method names that actually reached the upstream (proof of blocking)
 UPSTREAM_SAW: list[str] = []
@@ -141,7 +141,7 @@ class FirewallProxyHandler(BaseHTTPRequestHandler):
         if method == jsonrpc.METHOD_TOOLS_CALL:
             return jsonrpc.blocked_tool_response(message.get("id"), reason)
         return jsonrpc.error_response(
-            message.get("id"), f"Blocked by MCP Firewall: {reason}",
+            message.get("id"), f"Blocked by MCP Callguard: {reason}",
             code=jsonrpc.CODE_POLICY_DENIED,
         )
 
@@ -203,7 +203,7 @@ def main() -> None:
         reply, headers = rpc(url, "tools/call",
                              {"name": "delete_everything", "arguments": {}})
         assert reply["result"]["isError"] is True
-        assert "Blocked by MCP Firewall" in tool_text(reply)
+        assert "Blocked by MCP Callguard" in tool_text(reply)
         assert "delete_everything" not in UPSTREAM_SAW  # never left the proxy
         print("3) delete_everything -> DENIED at the proxy:")
         print("   ", tool_text(reply))

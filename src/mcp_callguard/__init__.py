@@ -1,17 +1,17 @@
-"""mcp-firewall: an MCP-aware security gateway for AI agents.
+"""mcp-callguard: an MCP-aware security gateway for AI agents.
 
 Public API:
 
-    from mcp_firewall import Firewall, Action, Verdict, Finding
+    from mcp_callguard import Firewall, Action, Verdict, Finding
 
     fw = Firewall.from_file("policy.yaml")
     verdict = fw.check(jsonrpc_message, direction="request",
                        server="github", session_id="run-42")
 
 Integration surfaces:
-  * ``mcp-firewall wrap -- <server-cmd>``  — stdio proxy (zero code change)
-  * ``mcp-firewall serve``                 — HTTP reverse proxy + decision API
-  * ``mcp_firewall.integrations``          — embed in Python agent code
+  * ``mcp-callguard wrap -- <server-cmd>``  — stdio proxy (zero code change)
+  * ``mcp-callguard serve``                 — HTTP reverse proxy + decision API
+  * ``mcp_callguard.integrations``          — embed in Python agent code
 """
 
 from .config import Policy, PolicyError, load_policy, policy_from_dict

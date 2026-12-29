@@ -61,7 +61,7 @@ Agent frameworks pin conflicting versions of pydantic, httpx, and friends. The f
 
 ## Extension points
 
-- **Custom inspectors** — subclass `Inspector`, decorate with `@register("name")`, or ship via the `mcp_firewall.inspectors` entry-point group. Enable/configure them in the policy `inspectors:` block (unknown names fail policy validation loudly).
+- **Custom inspectors** — subclass `Inspector`, decorate with `@register("name")`, or ship via the `mcp_callguard.inspectors` entry-point group. Enable/configure them in the policy `inspectors:` block (unknown names fail policy validation loudly).
 - **Approval providers** — implement `ApprovalProvider.request()`; built-ins: `auto`, `cli` (/dev/tty), `webhook`.
 - **Decision API** — `POST /v1/decide` lets non-Python enforcement points (Rust/Go gateways) consume verdicts.
 - **Audit sink** — `POST /v1/events` ingests ferrum-gateway/tokengate-shaped events so gateway-layer and firewall-layer decisions land in one JSONL trail.

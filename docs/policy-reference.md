@@ -94,9 +94,9 @@ Structural "lethal trifecta" gate. The session becomes *tainted* when prompt-inj
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | |
-| `path` | `~/.mcp-firewall/audit.jsonl` | file path, or `-` for stderr |
+| `path` | `~/.mcp-callguard/audit.jsonl` | file path, or `-` for stderr |
 | `log_payloads` | `false` | include full messages (debug only — the trail is redaction-safe without it) |
 
 ## Custom inspectors
 
-Any inspector registered via `@mcp_firewall.register("name")` in imported code, or through the `mcp_firewall.inspectors` entry-point group, is configured the same way: `inspectors: {name: {enabled: true, your_option: ...}}`. Options arrive as the inspector's `self.config`. Naming an inspector that doesn't exist fails `mcp-firewall check` — typos can't silently disable scanning.
+Any inspector registered via `@mcp_callguard.register("name")` in imported code, or through the `mcp_callguard.inspectors` entry-point group, is configured the same way: `inspectors: {name: {enabled: true, your_option: ...}}`. Options arrive as the inspector's `self.config`. Naming an inspector that doesn't exist fails `mcp-callguard check` — typos can't silently disable scanning.

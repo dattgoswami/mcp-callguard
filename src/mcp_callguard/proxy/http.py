@@ -9,7 +9,7 @@ or standalone. Conventions intentionally match ferrum-gateway:
     (codes -32001/-32002/... shared with ferrum) so intermediaries never
     retry a denial
   * session identity from ``Mcp-Session-Id`` or ``x-ferrum-session-id``
-  * rejections set ``x-mcpfw-rejection`` (ferrum sets
+  * rejections set ``x-mcp-callguard-rejection`` (ferrum sets
     ``x-ferrum-mcp-rejection``)
 
 Endpoints:
@@ -54,7 +54,7 @@ _HOP_HEADERS = {
 }
 
 SESSION_HEADERS = ("mcp-session-id", "x-ferrum-session-id", "x-session-id")
-REJECTION_HEADER = "x-mcpfw-rejection"
+REJECTION_HEADER = "x-mcp-callguard-rejection"
 
 
 def _session_id(request: Request) -> str:
@@ -148,7 +148,7 @@ class MCPProxyApp:
             if reason and reason.startswith("approval")
             else jsonrpc.CODE_POLICY_DENIED
         )
-        return jsonrpc.error_response(msg_id, f"Blocked by MCP Firewall: {reason}", code=code)
+        return jsonrpc.error_response(msg_id, f"Blocked by MCP Callguard: {reason}", code=code)
 
     async def _inspect_response_message(
         self, raw: dict[str, Any], server: str, session_id: str

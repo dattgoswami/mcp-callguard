@@ -2,7 +2,7 @@
 
 import pytest
 
-from mcp_firewall import Action, Firewall
+from mcp_callguard import Action, Firewall
 
 
 def tool_call(tool: str, arguments: dict | None = None, msg_id: int = 1) -> dict:

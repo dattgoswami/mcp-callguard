@@ -1,4 +1,4 @@
-# mcp-firewall policy — balanced profile
+# mcp-callguard policy — balanced profile
 # Redacts secrets/PII, blocks high-confidence injection and integrity
 # attacks, gates dangerous tools behind approval once the session has seen
 # untrusted content. Sensible default for most agent teams.
@@ -30,4 +30,4 @@ approvals:
   remember_seconds: 300
 
 audit:
-  path: ~/.mcp-firewall/audit.jsonl
+  path: ~/.mcp-callguard/audit.jsonl
