@@ -2,19 +2,10 @@
 
 **An MCP-aware firewall / security gateway for AI agents.** One policy engine, four ways to deploy it — wrap any stdio MCP server with zero code changes, reverse-proxy HTTP MCP servers, embed in Python agent code, or serve policy decisions to an edge gateway (ferrum-gateway / pingora / Envoy-style).
 
-```
-      agent / MCP client                     MCP servers
-  (Claude Code, Cursor, your loop)   (github, filesystem, browser, …)
-              │                                   ▲
-              ▼                                   │
-        ┌───────────────────────────────────────────┐
-        │               mcp-callguard               │
-        │  tool policy · secrets & PII redaction     │
-        │  prompt-injection defense · tool pinning   │
-        │  egress & path guards · rate limits        │
-        │  taint tracking · approvals · audit trail  │
-        └───────────────────────────────────────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dattgoswami/mcp-callguard/main/docs/overview-dark.svg">
+  <img alt="Tool calls and results both pass through tool policy, nine inspectors and a verdict before being forwarded, redacted, held for approval or blocked." src="https://raw.githubusercontent.com/dattgoswami/mcp-callguard/main/docs/overview-light.svg">
+</picture>
 
 Written in Python (3.10+) because that's where the agent ecosystem lives. The core has **zero dependencies** — no pydantic, no framework pins — so it embeds into any stack without version conflicts.
 
@@ -46,7 +37,7 @@ pip install -e '.[http]'      # HTTP reverse proxy + decision API
 pip install -e '.[all]'       # everything incl. mcp SDK helpers
 ```
 
-Plain `pip install -e .` installs the zero-dependency core, which is all the stdio wrapper needs with a JSON policy.
+Plain `pip install -e .` installs the zero-dependency core, which is all the stdio wrapper needs. Without PyYAML, `mcp-callguard init` writes a JSON policy instead of a YAML one.
 
 ## 60-second start
 
