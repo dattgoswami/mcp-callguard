@@ -47,13 +47,14 @@ per-session memory; a fresh session re-trusts.
 A credential moves where it shouldn't: out of a tool result into the model's
 context, or out of the context into a tool argument.
 
-**Catches:** known credential shapes (AWS keys, connection strings, tokens)
-in both directions, plus an optional entropy check; default action is
+**Catches:** known credential shapes (AWS keys, connection strings, tokens,
+whole private-key blocks) in both directions, plus an optional entropy check; default action is
 redaction (`[REDACTED:kind]`), and recognized secrets are masked in audit
 evidence even when this inspector is disabled.
 
 **Does not:** recognize secrets with no recognizable shape, secrets split
-across multiple messages, or secrets inside encodings/encryption it doesn't
+across multiple messages or strings (such as a chunk of a private key without
+its `BEGIN` line), or secrets inside encodings/encryption it doesn't
 unwrap. The same limits apply to snippets quoted in the audit log.
 Pattern-based redaction is a seatbelt, not a vault.
 

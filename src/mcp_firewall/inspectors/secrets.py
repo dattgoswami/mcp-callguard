@@ -19,6 +19,24 @@ from ..session import SessionState
 from ..types import Action, Finding, MCPEvent, Severity
 from .base import Inspector, register
 
+# The whole key, not just its header line. Three cases, in order:
+#   1. header ... footer: redact all of it, whatever is in between (escaped
+#      newlines, line numbers, encryption headers).
+#   2. no footer (truncated output) but key material follows: redact the rest
+#      of the text, since there is no telling where the key stops.
+#   3. header only, e.g. prose about PEM files: redact just the header.
+# Neither 1 nor 2 scans past the next header, which keeps matching linear on
+# hostile input full of headers.
+_PRIVATE_KEY = re.compile(
+    r"""(?xs)
+    -----BEGIN\ [A-Z ]*PRIVATE\ KEY(?:\ BLOCK)?-----
+    (?:
+        (?:(?!-----BEGIN\ ).)*? -----END\ [A-Z ]*PRIVATE\ KEY(?:\ BLOCK)?-----
+      | (?=.{0,200}?[A-Za-z0-9+/]{32}) (?:(?!-----BEGIN\ ).)*
+    )?
+    """
+)
+
 # (name, regex, severity). Shapes chosen for near-zero false positives.
 _PATTERNS: list[tuple[str, re.Pattern[str], Severity]] = [
     ("aws_access_key_id", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"), Severity.CRITICAL),
@@ -33,7 +51,7 @@ _PATTERNS: list[tuple[str, re.Pattern[str], Severity]] = [
     ("npm_token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b"), Severity.CRITICAL),
     ("pypi_token", re.compile(r"\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9\-_]{20,}\b"), Severity.CRITICAL),
     ("huggingface_token", re.compile(r"\bhf_[A-Za-z0-9]{30,}\b"), Severity.CRITICAL),
-    ("private_key_block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), Severity.CRITICAL),
+    ("private_key_block", _PRIVATE_KEY, Severity.CRITICAL),
     ("jwt", re.compile(r"\beyJ[A-Za-z0-9\-_]{10,}\.eyJ[A-Za-z0-9\-_]{10,}\.[A-Za-z0-9\-_]{10,}\b"), Severity.HIGH),
     ("bearer_header", re.compile(r"(?i)\bauthorization\s*[:=]\s*[\"']?bearer\s+[A-Za-z0-9\-._~+/]{16,}={0,2}", ), Severity.HIGH),
     ("connection_string", re.compile(r"\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp)://[^\s:@/]+:[^\s@/]+@[^\s/]+", re.IGNORECASE), Severity.CRITICAL),
@@ -46,11 +64,6 @@ _ASSIGNED_SECRET = re.compile(
     \s*[:=]\s*
     ["']?(?P<value>[A-Za-z0-9+/\-_.=]{12,128})["']?
     """
-)
-
-# Logs drop the whole key, or everything after the header if END is missing.
-_PRIVATE_KEY_BODY = re.compile(
-    r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.DOTALL
 )
 
 DEFAULT_ENTROPY_THRESHOLD = 3.8
@@ -114,8 +127,7 @@ def redact_for_log(text: str, limit: int | None = None) -> str:
     when that inspector is disabled. Redacts *before* truncating: cutting
     first can split a token, leaving a prefix no pattern recognizes.
     """
-    redacted = _PRIVATE_KEY_BODY.sub("[REDACTED:private_key_block]", text)
-    redacted = redact_secrets(redacted)[0]
+    redacted = redact_secrets(text)[0]
     return redacted if limit is None else redacted[:limit]
 
 

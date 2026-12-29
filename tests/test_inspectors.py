@@ -1,5 +1,7 @@
 """Unit tests for each built-in inspector, run through the real engine."""
 
+import time
+
 import pytest
 
 from mcp_firewall import Action, Firewall
@@ -25,6 +27,20 @@ def tool_result(text: str, msg_id: int = 1) -> dict:
 
 
 # -- secrets ------------------------------------------------------------
+# Made-up base64, not a real key. The last line is short, as in real PEM files.
+KEY_LINES = ["MIIFAKE" + "aB3/" * 14 + "x", "Zz9+" * 16, "FAKEtail=="]
+
+
+def forwarded_text(text: str, direction: str = "response") -> str:
+    """What the other side receives after the secrets inspector has run."""
+    fw = make_fw({"secrets": {"enabled": True}})
+    if direction == "request":
+        v = fw.check(tool_call("t", {"v": text}), direction="request")
+        return v.transformed_message["params"]["arguments"]["v"]
+    v = fw.check(tool_result(text), direction="response", method="tools/call")
+    return v.transformed_message["result"]["content"][0]["text"]
+
+
 class TestSecrets:
     def test_aws_key_redacted_in_response(self):
         fw = make_fw({"secrets": {"enabled": True}})
@@ -46,6 +62,45 @@ class TestSecrets:
         v = fw.check(tool_result("-----BEGIN RSA PRIVATE KEY-----\nMIIE..."),
                      direction="response", method="tools/call", tool="t")
         assert v.action is Action.REDACT
+
+    @pytest.mark.parametrize("label", [
+        "PRIVATE KEY", "RSA PRIVATE KEY", "OPENSSH PRIVATE KEY",
+        "ENCRYPTED PRIVATE KEY", "PGP PRIVATE KEY BLOCK"])
+    @pytest.mark.parametrize("newline", ["\n", "\r\n", "\\n", "\n  12\t"],
+                             ids=["lf", "crlf", "escaped", "line-numbers"])
+    @pytest.mark.parametrize("direction", ["request", "response"])
+    def test_whole_private_key_is_redacted(self, label, newline, direction):
+        pem = newline.join([f"-----BEGIN {label}-----", *KEY_LINES, f"-----END {label}-----"])
+        assert forwarded_text(f"before {pem} after", direction) == (
+            "before [REDACTED:private_key_block] after")
+
+    def test_encryption_headers_and_public_certificate(self):
+        cert = "-----BEGIN CERTIFICATE-----\nMIICcert\n-----END CERTIFICATE-----"
+        pem = "\n".join(["-----BEGIN RSA PRIVATE KEY-----", "Proc-Type: 4,ENCRYPTED",
+                         "DEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF", "",
+                         *KEY_LINES, "-----END RSA PRIVATE KEY-----"])
+        assert forwarded_text(f"{pem}\n{cert}") == f"[REDACTED:private_key_block]\n{cert}"
+
+    def test_truncated_private_key_is_redacted_to_the_end(self):
+        pem = "\n".join(["-----BEGIN PRIVATE KEY-----", *KEY_LINES])
+        assert forwarded_text(f"before {pem}") == "before [REDACTED:private_key_block]"
+
+    def test_truncated_key_followed_by_complete_key(self):
+        cut = "\n".join(["-----BEGIN PRIVATE KEY-----", *KEY_LINES, ""])
+        assert forwarded_text(f"{cut}{cut}-----END PRIVATE KEY----- after") == (
+            "[REDACTED:private_key_block][REDACTED:private_key_block] after")
+
+    def test_mentioning_a_key_header_keeps_the_surrounding_text(self):
+        text = "Files starting with -----BEGIN PRIVATE KEY----- are keys. Never commit them."
+        assert forwarded_text(text) == (
+            "Files starting with [REDACTED:private_key_block] are keys. Never commit them.")
+
+    def test_many_unterminated_headers_do_not_stall(self):
+        # 1 MiB, the default request limit. Quadratic matching takes minutes.
+        text = "-----BEGIN PRIVATE KEY-----" * (1024 * 1024 // 27)
+        start = time.perf_counter()
+        forwarded_text(text)
+        assert time.perf_counter() - start < 10
 
     def test_assigned_secret_entropy_gate(self):
         fw = make_fw({"secrets": {"enabled": True}})

@@ -4,8 +4,8 @@ One line per decision. The log never contains raw payloads by default —
 only metadata, findings, and the verdict — so the audit trail itself doesn't
 become a secondary secret store. Findings mask recognized secrets when they
 are created, and are scrubbed again here as a backstop for custom inspectors.
-Secrets with no recognizable shape are not caught. ``log_payloads: true`` opts into full-message capture for
-debugging, unmasked.
+Secrets with no recognizable shape are not caught. ``log_payloads: true``
+opts into full-message capture for debugging, unmasked.
 """
 
 from __future__ import annotations
