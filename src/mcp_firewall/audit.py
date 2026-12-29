@@ -1,10 +1,11 @@
 """Structured JSONL audit log.
 
 One line per decision. The log never contains raw payloads by default —
-only metadata, findings (whose evidence fields are pre-masked by
-inspectors), and the verdict — so the audit trail itself doesn't become a
-secondary secret store. ``log_payloads: true`` opts into full-message
-capture for debugging.
+only metadata, findings, and the verdict — so the audit trail itself doesn't
+become a secondary secret store. Findings mask recognized secrets when they
+are created, and are scrubbed again here as a backstop for custom inspectors.
+Secrets with no recognizable shape are not caught. ``log_payloads: true`` opts into full-message capture for
+debugging, unmasked.
 """
 
 from __future__ import annotations
@@ -17,9 +18,22 @@ import time
 from pathlib import Path
 from typing import Any, TextIO
 
+from .inspectors.secrets import redact_for_log
 from .types import MCPEvent, Verdict
 
 DEFAULT_AUDIT_DIR = Path(os.environ.get("MCP_FIREWALL_HOME", "~/.mcp-firewall")).expanduser()
+
+
+def _scrub(value: Any) -> Any:
+    """Mask recognized secrets in every string, and drop ``replacement``:
+    it holds the full rewritten message text, which is payload."""
+    if isinstance(value, str):
+        return redact_for_log(value)
+    if isinstance(value, dict):
+        return {k: _scrub(v) for k, v in value.items() if k != "replacement"}
+    if isinstance(value, (list, tuple, set)):
+        return [_scrub(v) for v in value]
+    return value
 
 
 class AuditLog:
@@ -49,7 +63,7 @@ class AuditLog:
         entry: dict[str, Any] = {
             "ts": round(time.time(), 3),
             **event.to_dict(),
-            "verdict": verdict.to_dict(),
+            "verdict": _scrub(verdict.to_dict()),
         }
         if extra:
             entry.update(extra)

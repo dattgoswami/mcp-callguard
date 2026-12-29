@@ -25,6 +25,7 @@ from typing import Any
 
 from .config import Policy
 from .inspectors import Inspector
+from .inspectors.secrets import redact_for_log
 from .jsonrpc import METHOD_TOOLS_CALL, METHOD_TOOLS_LIST, map_strings
 from .session import SessionState
 from .types import Action, Direction, Finding, MCPEvent, Severity, Verdict
@@ -109,7 +110,7 @@ class Engine:
                         action=rule.action,
                         message=f"tool {event.tool!r}: {violation}",
                         location=f"params.arguments.{rule.arg}",
-                        evidence=str(value)[:200],
+                        evidence=redact_for_log(str(value), 200),
                     )
                 )
         return findings

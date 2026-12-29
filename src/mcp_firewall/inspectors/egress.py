@@ -18,6 +18,7 @@ from ..jsonrpc import METHOD_RESOURCES_READ, METHOD_TOOLS_CALL, iter_strings
 from ..session import SessionState
 from ..types import Action, Finding, MCPEvent, Severity
 from .base import Inspector, register
+from .secrets import redact_for_log
 
 _URL = re.compile(r"\b[a-zA-Z][a-zA-Z0-9+.-]{1,20}://[^\s\"'<>\\]{3,2000}")
 
@@ -72,8 +73,8 @@ class EgressInspector(Inspector):
                         action=action,
                         message=f"resources/read URI violates egress policy ({host!r})",
                         location="params.uri",
-                        evidence=uri[:120],
-                        metadata={"url": uri[:500], "host": host},
+                        evidence=redact_for_log(uri, 120),
+                        metadata={"url": redact_for_log(uri, 500), "host": host},
                     )
             return
 
@@ -103,6 +104,6 @@ class EgressInspector(Inspector):
                         action=action,
                         message=f"egress violation in tool arguments: {problem}",
                         location=f"params.arguments.{path}",
-                        evidence=raw_url[:120],
-                        metadata={"url": raw_url[:500], "host": host},
+                        evidence=redact_for_log(raw_url, 120),
+                        metadata={"url": redact_for_log(raw_url, 500), "host": host},
                     )

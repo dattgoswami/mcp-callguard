@@ -49,11 +49,13 @@ context, or out of the context into a tool argument.
 
 **Catches:** known credential shapes (AWS keys, connection strings, tokens)
 in both directions, plus an optional entropy check; default action is
-redaction (`[REDACTED:kind]`), and audit evidence is pre-masked.
+redaction (`[REDACTED:kind]`), and recognized secrets are masked in audit
+evidence even when this inspector is disabled.
 
 **Does not:** recognize secrets with no recognizable shape, secrets split
 across multiple messages, or secrets inside encodings/encryption it doesn't
-unwrap. Pattern-based redaction is a seatbelt, not a vault.
+unwrap. The same limits apply to snippets quoted in the audit log.
+Pattern-based redaction is a seatbelt, not a vault.
 
 ## PII — inspector `pii`
 

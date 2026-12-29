@@ -204,7 +204,7 @@ mcp-firewall speaks the same wire conventions as [ferrum-gateway](https://github
 
 - **Fail closed, with one exception**: firewall errors block the message and approval timeouts deny. An inspector that crashes does *not* block: it logs a high-severity `inspector_error` warning and the remaining inspectors still run (see [architecture](docs/architecture.md#fail-closed-decisions)).
 - **Monitor mode changes nothing** — not even redaction — so audits reflect exact production behavior.
-- **The audit log is not a secret store**: finding evidence is pre-masked; payloads logged only with `log_payloads: true`.
+- **The audit log is not a secret store**: recognized secrets in findings are masked before they are written, even with the `secrets` inspector off. Findings can still quote short snippets, so a secret with no recognizable shape can appear. Full payloads are logged only with `log_payloads: true`, unmasked.
 - **Sessions are first-class**: pinning, taint, rate windows are all per-session (`Mcp-Session-Id` / `x-ferrum-session-id` on HTTP, one session per stdio wrap).
 - Architecture: [docs/architecture.md](docs/architecture.md). What it catches and what it does not: [docs/threat-model.md](docs/threat-model.md). Every claim mapped to code: [docs/CLAIMS.md](docs/CLAIMS.md).
 

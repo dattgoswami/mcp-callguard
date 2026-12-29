@@ -28,6 +28,7 @@ from typing import Iterable
 from ..session import SessionState
 from ..types import Action, Finding, MCPEvent, Severity
 from .base import Inspector, register
+from .secrets import redact_for_log
 
 # (category, regex, tier, severity)
 # tier 1 = high confidence, 2 = medium, 3 = low confidence / lure
@@ -146,7 +147,7 @@ class PromptInjectionInspector(Inspector):
                     action=effective,
                     message=f"possible prompt injection ({category})",
                     location=path,
-                    evidence=match.group(0)[:120],
+                    evidence=redact_for_log(match.group(0), 120),
                     metadata={"tier": tier},
                 )
 

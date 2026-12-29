@@ -19,6 +19,7 @@ from ..jsonrpc import METHOD_TOOLS_CALL
 from ..session import SessionState
 from ..types import Action, Finding, MCPEvent, Severity
 from .base import Inspector, register
+from .secrets import redact_for_log
 
 # Same key set as ferrum-gateway's path guard.
 PATH_KEYS = {"path", "file", "file_path", "filepath", "cwd", "workspace", "directory", "dir"}
@@ -102,7 +103,7 @@ class FilesystemInspector(Inspector):
                         action=action,
                         message=f"tool argument touches protected path (pattern {raw!r})",
                         location=f"params.arguments.{location}",
-                        evidence=value[:200],
-                        metadata={"pattern": raw, "path": value[:500]},
+                        evidence=redact_for_log(value, 200),
+                        metadata={"pattern": raw, "path": redact_for_log(value, 500)},
                     )
                     break

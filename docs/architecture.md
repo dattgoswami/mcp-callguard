@@ -17,7 +17,7 @@ raw JSON-RPC ──▶ MCPEvent ──▶ tool policy ──▶ inspectors ─�
 - **Tool policy** (`engine.py`) evaluates `deny > approve > allow > default` — deliberately the same ordering as ferrum-gateway's `McpPolicyEngine` — plus per-server argument rules.
 - **Inspectors** (`inspectors/`) each return `Finding`s; they never block traffic themselves. An inspector can attach a `replacement` for its finding's location; the engine applies replacements between inspectors, so later scanners see already-redacted text.
 - **Merge**: the highest-ranked finding action wins (`allow < warn < redact < require_approval < deny`). Transformations survive through `require_approval` (an approved message still ships redacted) and are discarded on `deny`.
-- **Verdict** carries the action, findings (with pre-masked evidence), and the transformed message if any.
+- **Verdict** carries the action, findings (recognized secrets masked in evidence), and the transformed message if any.
 
 ## Session state
 

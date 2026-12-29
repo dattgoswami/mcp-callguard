@@ -48,6 +48,13 @@ _ASSIGNED_SECRET = re.compile(
     """
 )
 
+# Logs drop the whole key, or everything after the header if END is missing.
+_PRIVATE_KEY_BODY = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.DOTALL
+)
+
+DEFAULT_ENTROPY_THRESHOLD = 3.8
+
 _SKIP_PATHS = ("jsonrpc", "id", "method")
 
 
@@ -68,6 +75,50 @@ def mask(value: str) -> str:
     return f"{value[:4]}…{value[-2:]}"
 
 
+def redact_secrets(
+    text: str, entropy_threshold: float | None = DEFAULT_ENTROPY_THRESHOLD
+) -> tuple[str, list[tuple[str, str]], Severity]:
+    """Replace recognized secrets with ``[REDACTED:kind]``.
+
+    Returns (redacted text, [(kind, matched secret)], severity). An
+    ``entropy_threshold`` of None skips the generic assigned-secret check.
+    """
+    hits: list[tuple[str, str]] = []
+    severity = Severity.HIGH
+    redacted = text
+    for kind, pattern, sev in _PATTERNS:
+        def _sub(m: re.Match[str], _kind: str = kind) -> str:
+            hits.append((_kind, m.group(0)))
+            return f"[REDACTED:{_kind}]"
+
+        redacted = pattern.sub(_sub, redacted)
+        if hits and sev.value == Severity.CRITICAL.value:
+            severity = Severity.CRITICAL
+
+    if entropy_threshold is not None:
+        def _sub_assigned(m: re.Match[str]) -> str:
+            value = m.group("value")
+            if shannon_entropy(value) < entropy_threshold:
+                return m.group(0)
+            hits.append(("assigned_secret", value))
+            return f"{m.group('key')}=[REDACTED:assigned_secret]"
+
+        redacted = _ASSIGNED_SECRET.sub(_sub_assigned, redacted)
+    return redacted, hits, severity
+
+
+def redact_for_log(text: str, limit: int | None = None) -> str:
+    """Make raw content safe to put in a Finding or the audit log.
+
+    Independent of the ``secrets`` inspector's policy, so logs stay masked
+    when that inspector is disabled. Redacts *before* truncating: cutting
+    first can split a token, leaving a prefix no pattern recognizes.
+    """
+    redacted = _PRIVATE_KEY_BODY.sub("[REDACTED:private_key_block]", text)
+    redacted = redact_secrets(redacted)[0]
+    return redacted if limit is None else redacted[:limit]
+
+
 @register("secrets")
 class SecretsInspector(Inspector):
     """Options: action (redact|deny|warn), entropy_check (bool),
@@ -79,35 +130,14 @@ class SecretsInspector(Inspector):
             return
         action = Action(self.opt("action", "redact"))
         entropy_check = bool(self.opt("entropy_check", True))
-        threshold = float(self.opt("entropy_threshold", 3.8))
+        threshold = float(self.opt("entropy_threshold", DEFAULT_ENTROPY_THRESHOLD))
 
         from ..jsonrpc import iter_strings
 
         for path, text in iter_strings(event.message):
             if path.split(".")[0] in _SKIP_PATHS or not text:
                 continue
-            hits: list[tuple[str, str]] = []  # (kind, matched-secret)
-            severity = Severity.HIGH
-            redacted = text
-            for kind, pattern, sev in _PATTERNS:
-                def _sub(m: re.Match[str], _kind: str = kind) -> str:
-                    hits.append((_kind, m.group(0)))
-                    return f"[REDACTED:{_kind}]"
-
-                redacted = pattern.sub(_sub, redacted)
-                if hits and sev.value == Severity.CRITICAL.value:
-                    severity = Severity.CRITICAL
-
-            if entropy_check:
-                def _sub_assigned(m: re.Match[str]) -> str:
-                    value = m.group("value")
-                    if shannon_entropy(value) < threshold:
-                        return m.group(0)
-                    hits.append(("assigned_secret", value))
-                    return f"{m.group('key')}=[REDACTED:assigned_secret]"
-
-                redacted = _ASSIGNED_SECRET.sub(_sub_assigned, redacted)
-
+            redacted, hits, severity = redact_secrets(text, threshold if entropy_check else None)
             if not hits:
                 continue
             kinds = sorted({k for k, _ in hits})

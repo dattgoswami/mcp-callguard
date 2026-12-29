@@ -20,7 +20,7 @@ Version claimed: 0.1.0 beta. Not yet on PyPI — install from source.
 | Policies load from YAML or JSON with unknown keys rejected | src/mcp_firewall/config.py |
 | Policy files hot-reload on change without a restart | src/mcp_firewall/firewall.py |
 | Denials return as isError tool results the model can read and route around | src/mcp_firewall/jsonrpc.py |
-| Append-only JSONL audit: one line per decision, payloads excluded by default, evidence pre-masked | src/mcp_firewall/audit.py |
+| Append-only JSONL audit: one line per decision, payloads excluded by default, recognized secrets masked in findings | src/mcp_firewall/audit.py, src/mcp_firewall/inspectors/secrets.py |
 | Per-session state: tool pins, tool owners, taint, rate windows | src/mcp_firewall/session.py |
 
 ## The nine inspectors
