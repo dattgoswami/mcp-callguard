@@ -1,6 +1,6 @@
 # Policy reference
 
-Policies are YAML (`pip install -e '.[yaml]'` from a checkout) or JSON. Every key is optional; unknown keys are rejected at load time. Patterns everywhere are shell globs (`fnmatch`), or regex with a `re:` prefix.
+Policies are YAML (`pip install 'mcp-callguard[yaml]'`) or JSON. Every key is optional; unknown keys are rejected at load time. Patterns everywhere are shell globs (`fnmatch`), or regex with a `re:` prefix.
 
 ## Root
 

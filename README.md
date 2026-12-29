@@ -28,23 +28,23 @@ Heuristics are not a guarantee — that's why the design is **defense in depth**
 
 ## Install
 
-Install from source. This project is **not on PyPI** yet, so `pip install mcp-callguard` will not work.
+Nothing to install if you have [uv](https://docs.astral.sh/uv/): `uvx mcp-callguard` runs it. Or use pip:
 
 ```bash
-git clone https://github.com/dattgoswami/mcp-callguard && cd mcp-callguard
-pip install -e '.[yaml]'      # core + YAML policies
-pip install -e '.[http]'      # HTTP reverse proxy + decision API
-pip install -e '.[all]'       # everything incl. mcp SDK helpers
+pip install mcp-callguard             # zero-dependency core: stdio wrapper, JSON policies
+pip install 'mcp-callguard[yaml]'     # + YAML policies
+pip install 'mcp-callguard[http]'     # + HTTP reverse proxy and decision API
+pip install 'mcp-callguard[all]'      # everything, incl. mcp SDK helpers
 ```
-
-Plain `pip install -e .` installs the zero-dependency core, which is all the stdio wrapper needs. Without PyYAML, `mcp-callguard init` writes a JSON policy instead of a YAML one.
 
 ## 60-second start
 
 ```bash
-mcp-callguard init                     # writes mcp-callguard.yaml (balanced profile)
-mcp-callguard check --policy mcp-callguard.yaml
+uvx mcp-callguard init                                # writes mcp-callguard.json (balanced profile)
+uvx mcp-callguard check --policy mcp-callguard.json
 ```
+
+With PyYAML installed, `init` writes a commented `mcp-callguard.yaml` instead.
 
 ### Mode 1 — wrap a stdio server (zero code changes)
 
@@ -57,8 +57,9 @@ Change one line in your MCP client config (`.mcp.json`, Claude Desktop, Cursor, 
 
 // after
 { "mcpServers": { "github": {
-    "command": "mcp-callguard",
-    "args": ["wrap", "--policy", "mcp-callguard.yaml", "--server", "github",
+    "command": "uvx",
+    "args": ["mcp-callguard", "wrap", "--policy", "/absolute/path/to/mcp-callguard.json",
+             "--server", "github",
              "--", "npx", "-y", "@modelcontextprotocol/server-github"] } } }
 ```
 
@@ -73,7 +74,7 @@ mcp-callguard serve --policy mcp-callguard.yaml \
     --listen 127.0.0.1:8848
 ```
 
-Point clients at `http://127.0.0.1:8848/mcp/github`. JSON and SSE responses are inspected event-by-event. Run it standalone, or slot it into a gateway chain (see [ferrum-gateway / pingora integration](docs/gateway-integration.md)).
+Point clients at `http://127.0.0.1:8848/mcp/github`. JSON and SSE responses are inspected event-by-event. Run it standalone, or slot it into a gateway chain (see [ferrum-gateway / pingora integration](https://github.com/dattgoswami/mcp-callguard/blob/main/docs/gateway-integration.md)).
 
 ### Mode 3 — embedded in Python agent code
 
@@ -189,15 +190,15 @@ Register via the `mcp_callguard.inspectors` entry-point group to ship inspectors
 
 ## Gateway integration (ferrum-gateway / pingora)
 
-mcp-callguard speaks the same wire conventions as [ferrum-gateway](https://github.com/dattgoswami/ferrum-gateway)'s MCP governance layer: single JSON-RPC message per POST, HTTP 200 with JSON-RPC `error` for policy failures, shared error codes (`-32001 policy_denied`, `-32002 approval_required`, …), `x-ferrum-session-id` correlation, and an identical protected-path glob dialect. Chain them for defense in depth — coarse fast policy at the Rust edge, deep content inspection here. Details and topologies: [docs/gateway-integration.md](docs/gateway-integration.md).
+mcp-callguard speaks the same wire conventions as [ferrum-gateway](https://github.com/dattgoswami/ferrum-gateway)'s MCP governance layer: single JSON-RPC message per POST, HTTP 200 with JSON-RPC `error` for policy failures, shared error codes (`-32001 policy_denied`, `-32002 approval_required`, …), `x-ferrum-session-id` correlation, and an identical protected-path glob dialect. Chain them for defense in depth — coarse fast policy at the Rust edge, deep content inspection here. Details and topologies: [docs/gateway-integration.md](https://github.com/dattgoswami/mcp-callguard/blob/main/docs/gateway-integration.md).
 
 ## Design notes
 
-- **Fail closed, with one exception**: firewall errors block the message and approval timeouts deny. An inspector that crashes does *not* block: it logs a high-severity `inspector_error` warning and the remaining inspectors still run (see [architecture](docs/architecture.md#fail-closed-decisions)).
+- **Fail closed, with one exception**: firewall errors block the message and approval timeouts deny. An inspector that crashes does *not* block: it logs a high-severity `inspector_error` warning and the remaining inspectors still run (see [architecture](https://github.com/dattgoswami/mcp-callguard/blob/main/docs/architecture.md#fail-closed-decisions)).
 - **Monitor mode changes nothing** — not even redaction — so audits reflect exact production behavior.
 - **The audit log is not a secret store**: recognized secrets in findings are masked before they are written, even with the `secrets` inspector off. Findings can still quote short snippets, so a secret with no recognizable shape can appear. Full payloads are logged only with `log_payloads: true`, unmasked.
 - **Sessions are first-class**: pinning, taint, rate windows are all per-session (`Mcp-Session-Id` / `x-ferrum-session-id` on HTTP, one session per stdio wrap).
-- Architecture: [docs/architecture.md](docs/architecture.md). What it catches and what it does not: [docs/threat-model.md](docs/threat-model.md). Every claim mapped to code: [docs/CLAIMS.md](docs/CLAIMS.md).
+- Architecture: [docs/architecture.md](https://github.com/dattgoswami/mcp-callguard/blob/main/docs/architecture.md). What it catches and what it does not: [docs/threat-model.md](https://github.com/dattgoswami/mcp-callguard/blob/main/docs/threat-model.md). Every claim mapped to code: [docs/CLAIMS.md](https://github.com/dattgoswami/mcp-callguard/blob/main/docs/CLAIMS.md).
 
 ## Roadmap
 
@@ -212,4 +213,4 @@ python -m venv .venv && .venv/bin/pip install -e '.[dev]'
 
 ## License
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](https://github.com/dattgoswami/mcp-callguard/blob/main/LICENSE).
